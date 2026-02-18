@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviation Blockchain Maintenance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: #0f172a;
+    color: #f1f5f9;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #111827;
+    position: fixed;
+    padding: 30px 20px;
+}
+
+.sidebar h2 {
+    font-size: 18px;
+    margin-bottom: 40px;
+    color: #38bdf8;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 12px;
+    background: #1f2937;
+    border: none;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sidebar button:hover {
+    background: #38bdf8;
+    color: black;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 40px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: none;
+}
+
+button.primary {
+    background: #38bdf8;
+    color: black;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button.primary:hover {
+    background: #0ea5e9;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background: #334155;
+}
+
+tr:nth-child(even) {
+    background: #1e293b;
+}
+
+.status {
+    color: #22c55e;
+    font-weight: 600;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>✈ Aviation Blockchain</h2>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('addRecord')">Add Maintenance Record</button>
+    <button onclick="showSection('traceability')">Traceability</button>
+</div>
+
+<div class="main">
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="section">
+        <h1>Enterprise Maintenance Dashboard</h1>
+        <br>
+        <div class="grid">
+            <div class="card">
+                <h3>Network Status</h3>
+                <p class="status">Permissioned Blockchain Active</p>
+            </div>
+            <div class="card">
+                <h3>Total Parts Tracked</h3>
+                <p id="totalParts">0</p>
+            </div>
+            <div class="card">
+                <h3>Total Maintenance Events</h3>
+                <p id="totalEvents">0</p>
+            </div>
+            <div class="card">
+                <h3>Stakeholders</h3>
+                <p>Airlines | MROs | Regulators | Manufacturers</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Record -->
+    <div id="addRecord" class="section hidden">
+        <h1>Add Maintenance Event</h1>
+        <br>
+        <div class="card">
+            <label>Part ID</label>
+            <input type="text" id="partId">
+
+            <label>Aircraft ID</label>
+            <input type="text" id="aircraftId">
+
+            <label>Action</label>
+            <select id="action">
+                <option>Installed</option>
+                <option>Removed</option>
+                <option>Inspected</option>
+            </select>
+
+            <label>Performed By (MRO)</label>
+            <input type="text" id="mro">
+
+            <button class="primary" onclick="addRecord()">Submit to Blockchain (Simulated)</button>
+            <br><br>
+            <p id="confirmation"></p>
+        </div>
+    </div>
+
+    <!-- Traceability -->
+    <div id="traceability" class="section hidden">
+        <h1>Component Traceability</h1>
+        <br>
+        <div class="card">
+            <label>Search Part ID</label>
+            <input type="text" id="searchPart">
+            <button class="primary" onclick="searchPart()">Search</button>
+
+            <table id="resultsTable" class="hidden">
+                <thead>
+                    <tr>
+                        <th>Part ID</th>
+                        <th>Aircraft</th>
+                        <th>Action</th>
+                        <th>MRO</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+let records = [];
+
+function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.add('hidden'));
+    document.getElementById(sectionId).classList.remove('hidden');
+}
+
+function addRecord() {
+    const partId = document.getElementById('partId').value;
+    const aircraftId = document.getElementById('aircraftId').value;
+    const action = document.getElementById('action').value;
+    const mro = document.getElementById('mro').value;
+    const timestamp = new Date().toLocaleString();
+
+    if (!partId || !aircraftId || !mro) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    const record = { partId, aircraftId, action, mro, timestamp };
+    records.push(record);
+
+    document.getElementById('confirmation').innerText =
+        "Transaction recorded successfully on permissioned blockchain ledger (Simulated).";
+
+    updateDashboard();
+}
+
+function searchPart() {
+    const searchId = document.getElementById('searchPart').value;
+    const results = records.filter(r => r.partId === searchId);
+
+    const table = document.getElementById('resultsTable');
+    const body = document.getElementById('resultsBody');
+    body.innerHTML = "";
+
+    if (results.length === 0) {
+        alert("No records found.");
+        table.classList.add('hidden');
+        return;
+    }
+
+    results.forEach(r => {
+        const row = `<tr>
+            <td>${r.partId}</td>
+            <td>${r.aircraftId}</td>
+            <td>${r.action}</td>
+            <td>${r.mro}</td>
+            <td>${r.timestamp}</td>
+        </tr>`;
+        body.innerHTML += row;
+    });
+
+    table.classList.remove('hidden');
+}
+
+function updateDashboard() {
+    document.getElementById('totalEvents').innerText = records.length;
+    const uniqueParts = [...new Set(records.map(r => r.partId))];
+    document.getElementById('totalParts').innerText = uniqueParts.length;
+}
+
+</script>
+
+</body>
+</html>
