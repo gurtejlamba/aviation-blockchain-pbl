@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aviation Blockchain Maintenance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+body { background: #0f172a; color: #f1f5f9; }
+
+.sidebar {
+    width: 240px; height: 100vh; background: #111827;
+    position: fixed; padding: 30px 20px;
+}
+.sidebar h2 { font-size: 18px; margin-bottom: 40px; color: #38bdf8; }
+.sidebar button {
+    display: block; width: 100%; margin-bottom: 12px; padding: 12px;
+    background: #1f2937; border: none; color: white;
+    border-radius: 6px; cursor: pointer; text-align: left; font-size: 14px;
+}
+.sidebar button:hover, .sidebar button.active { background: #38bdf8; color: black; }
+
+.main { margin-left: 240px; padding: 40px; }
+
+.card { background: #1e293b; padding: 24px; border-radius: 10px; margin-bottom: 20px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+
+.stat-value { font-size: 28px; font-weight: 700; color: #38bdf8; margin-top: 8px; }
+
+label { font-size: 13px; color: #94a3b8; display: block; margin-bottom: 4px; }
+
+input, select, textarea {
+    width: 100%; padding: 10px 12px; margin-bottom: 16px;
+    border-radius: 6px; border: 1px solid #334155;
+    background: #0f172a; color: #f1f5f9; font-size: 14px;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #38bdf8;
+}
+textarea { resize: vertical; min-height: 80px; }
+
+button.primary {
+    background: #38bdf8; color: #0f172a; padding: 11px 20px;
+    border: none; border-radius: 6px; cursor: pointer;
+    font-weight: 600; font-size: 14px;
+}
+button.primary:hover { background: #0ea5e9; }
+button.primary:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+.toast {
+    position: fixed; bottom: 30px; right: 30px;
+    padding: 14px 20px; border-radius: 8px;
+    font-size: 14px; font-weight: 500;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    max-width: 360px;
+}
+.toast.show { opacity: 1; }
+.toast.success { background: #166534; color: #bbf7d0; border: 1px solid #16a34a; }
+.toast.error   { background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+th { background: #334155; padding: 12px; text-align: left; color: #94a3b8; font-weight: 600; }
+td { padding: 12px; border-bottom: 1px solid #1e293b; }
+tr:hover td { background: #1e3a5f22; }
+
+.badge {
+    display: inline-block; padding: 3px 10px; border-radius: 99px;
+    font-size: 12px; font-weight: 600;
+}
+.badge-blue   { background: #1e3a5f; color: #38bdf8; }
+.badge-green  { background: #14532d; color: #4ade80; }
+.badge-yellow { background: #422006; color: #fbbf24; }
+
+.hidden { display: none; }
+
+.network-dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; background: #4ade80;
+    margin-right: 6px; animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+
+.section-title { font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.tab-bar { display: flex; gap: 4px; margin-bottom: 24px; }
+.tab {
+    padding: 8px 18px; border-radius: 6px; border: none;
+    background: #1e293b; color: #94a3b8; cursor: pointer; font-size: 14px;
+}
+.tab.active { background: #38bdf8; color: #0f172a; font-weight: 600; }
+
+.spinner {
+    display: inline-block; width: 14px; height: 14px;
+    border: 2px solid #0f172a; border-top-color: transparent;
+    border-radius: 50%; animation: spin 0.6s linear infinite;
+    vertical-align: middle; margin-right: 6px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty-state { text-align: center; padding: 40px; color: #475569; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>✈ Aviation Blockchain</h2>
+    <button onclick="nav('dashboard')" id="nav-dashboard" class="active">Dashboard</button>
+    <button onclick="nav('register')" id="nav-register">Register Part</button>
+    <button onclick="nav('maintenance')" id="nav-maintenance">Log Maintenance</button>
+    <button onclick="nav('history')" id="nav-history">Part History</button>
+</div>
+
+<div class="main">
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="section">
+        <div class="section-title">Enterprise Maintenance Dashboard</div>
+        <div class="grid">
+            <div class="card">
+                <label>Network Status</label>
+                <div style="margin-top:10px">
+                    <span class="network-dot"></span>
+                    <span style="color:#4ade80; font-weight:600">Permissioned Blockchain Active</span>
+                </div>
+                <div style="margin-top:6px; font-size:13px; color:#64748b">Hyperledger Fabric · mychannel</div>
+            </div>
+            <div class="card">
+                <label>Smart Contract</label>
+                <div style="margin-top:10px; font-weight:600; color:#f1f5f9">aviation v1.0</div>
+                <div style="margin-top:6px; font-size:13px; color:#64748b">Org1MSP · Org2MSP</div>
+            </div>
+            <div class="card">
+                <label>Peers</label>
+                <div style="margin-top:10px; font-weight:600; color:#f1f5f9">peer0.org1 &amp; peer0.org2</div>
+                <div style="margin-top:6px; font-size:13px; color:#64748b">2 endorsers · 1 orderer</div>
+            </div>
+            <div class="card">
+                <label>Stakeholders</label>
+                <div style="margin-top:10px; font-size:13px; color:#94a3b8">
+                    Airlines · MROs · Regulators · Manufacturers
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:8px">
+            <label style="margin-bottom:12px">Quick Part Lookup</label>
+            <div style="display:flex; gap:10px">
+                <input type="text" id="quickSearch" placeholder="Enter Part ID e.g. PART-737-001" style="margin:0">
+                <button class="primary" onclick="quickLookup()" style="white-space:nowrap">Search</button>
+            </div>
+            <div id="quickResult" style="margin-top:16px"></div>
+        </div>
+    </div>
+
+    <!-- Register Part -->
+    <div id="register" class="section hidden">
+        <div class="section-title">Register Aircraft Part</div>
+        <div class="card" style="max-width:520px">
+            <label>Part ID</label>
+            <input type="text" id="reg-partID" placeholder="e.g. PART-737-001">
+            <label>Manufacturer</label>
+            <input type="text" id="reg-manufacturer" placeholder="e.g. Boeing">
+            <button class="primary" id="reg-btn" onclick="registerPart()">Register on Blockchain</button>
+        </div>
+    </div>
+
+    <!-- Log Maintenance -->
+    <div id="maintenance" class="section hidden">
+        <div class="section-title">Log Maintenance Event</div>
+        <div class="card" style="max-width:520px">
+            <label>Part ID</label>
+            <input type="text" id="maint-partID" placeholder="e.g. PART-737-001">
+            <label>Event Type</label>
+            <select id="maint-eventType">
+                <option>Inspection</option>
+                <option>Repair</option>
+                <option>Replacement</option>
+                <option>Installation</option>
+                <option>Removal</option>
+                <option>Overhaul</option>
+            </select>
+            <label>Description</label>
+            <textarea id="maint-description" placeholder="Describe the maintenance action performed..."></textarea>
+            <button class="primary" id="maint-btn" onclick="logMaintenance()">Submit to Blockchain</button>
+        </div>
+    </div>
+
+    <!-- Part History -->
+    <div id="history" class="section hidden">
+        <div class="section-title">Component Traceability</div>
+        <div class="card">
+            <div style="display:flex; gap:10px; align-items:flex-start">
+                <div style="flex:1">
+                    <label>Part ID</label>
+                    <input type="text" id="hist-partID" placeholder="e.g. PART-737-001" style="margin:0">
+                </div>
+                <button class="primary" id="hist-btn" onclick="getHistory()" style="margin-top:20px">Search Ledger</button>
+            </div>
+        </div>
+
+        <div id="hist-result" class="hidden">
+            <div class="card" id="hist-meta"></div>
+            <div class="card">
+                <div style="font-weight:600; margin-bottom:12px">Maintenance Log</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Event Type</th>
+                            <th>Description</th>
+                            <th>Timestamp (UTC)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="hist-table"></tbody>
+                </table>
+                <div id="hist-empty" class="empty-state hidden">No maintenance events recorded yet.</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Navigation ──────────────────────────────────────────────────────────────
+function nav(section) {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+    document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+    document.getElementById(section).classList.remove('hidden');
+    document.getElementById('nav-' + section).classList.add('active');
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `toast ${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// ── Register Part ────────────────────────────────────────────────────────────
+async function registerPart() {
+    const partID = document.getElementById('reg-partID').value.trim();
+    const manufacturer = document.getElementById('reg-manufacturer').value.trim();
+    if (!partID || !manufacturer) { toast('Please fill in all fields.', 'error'); return; }
+
+    const btn = document.getElementById('reg-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+    try {
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ partID, manufacturer })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        toast(data.message);
+        document.getElementById('reg-partID').value = '';
+        document.getElementById('reg-manufacturer').value = '';
+    } catch (e) {
+        toast(e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Register on Blockchain';
+    }
+}
+
+// ── Log Maintenance ──────────────────────────────────────────────────────────
+async function logMaintenance() {
+    const partID = document.getElementById('maint-partID').value.trim();
+    const eventType = document.getElementById('maint-eventType').value;
+    const description = document.getElementById('maint-description').value.trim();
+    if (!partID || !description) { toast('Please fill in all fields.', 'error'); return; }
+
+    const btn = document.getElementById('maint-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+    try {
+        const res = await fetch('/api/maintenance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ partID, eventType, description })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        toast(data.message);
+        document.getElementById('maint-partID').value = '';
+        document.getElementById('maint-description').value = '';
+    } catch (e) {
+        toast(e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit to Blockchain';
+    }
+}
+
+// ── Get History ──────────────────────────────────────────────────────────────
+async function getHistory() {
+    const partID = document.getElementById('hist-partID').value.trim();
+    if (!partID) { toast('Please enter a Part ID.', 'error'); return; }
+
+    const btn = document.getElementById('hist-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Querying...';
+
+    try {
+        const res = await fetch(`/api/history/${encodeURIComponent(partID)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        renderHistory(data);
+    } catch (e) {
+        toast(e.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Search Ledger';
+    }
+}
+
+function renderHistory(part) {
+    document.getElementById('hist-result').classList.remove('hidden');
+
+    document.getElementById('hist-meta').innerHTML = `
+        <div style="display:flex; gap:40px; flex-wrap:wrap">
+            <div><div style="font-size:12px;color:#64748b;margin-bottom:4px">PART ID</div>
+                 <div style="font-weight:700;font-size:18px;color:#38bdf8">${part.partID}</div></div>
+            <div><div style="font-size:12px;color:#64748b;margin-bottom:4px">MANUFACTURER</div>
+                 <div style="font-weight:600;font-size:16px">${part.manufacturer}</div></div>
+            <div><div style="font-size:12px;color:#64748b;margin-bottom:4px">MAINTENANCE EVENTS</div>
+                 <div style="font-weight:600;font-size:16px">${part.maintenance.length}</div></div>
+        </div>`;
+
+    const tbody = document.getElementById('hist-table');
+    const empty = document.getElementById('hist-empty');
+    tbody.innerHTML = '';
+
+    if (!part.maintenance.length) {
+        empty.classList.remove('hidden');
+        return;
+    }
+    empty.classList.add('hidden');
+
+    const colours = {
+        Inspection: 'badge-blue', Repair: 'badge-yellow',
+        Replacement: 'badge-yellow', Installation: 'badge-green',
+        Removal: 'badge-yellow', Overhaul: 'badge-blue'
+    };
+
+    part.maintenance.forEach((m, i) => {
+        const cls = colours[m.eventType] || 'badge-blue';
+        tbody.innerHTML += `<tr>
+            <td style="color:#64748b">${i + 1}</td>
+            <td><span class="badge ${cls}">${m.eventType}</span></td>
+            <td>${m.description}</td>
+            <td style="color:#64748b;font-size:13px">${m.timestamp}</td>
+        </tr>`;
+    });
+}
+
+// ── Quick Lookup (dashboard) ─────────────────────────────────────────────────
+async function quickLookup() {
+    const partID = document.getElementById('quickSearch').value.trim();
+    if (!partID) return;
+    const el = document.getElementById('quickResult');
+    el.innerHTML = '<span style="color:#64748b">Querying ledger...</span>';
+
+    try {
+        const res = await fetch(`/api/history/${encodeURIComponent(partID)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        el.innerHTML = `
+            <div style="color:#4ade80; margin-bottom:8px">Part found on ledger</div>
+            <div style="font-size:13px; color:#94a3b8">
+                <strong style="color:#f1f5f9">${data.partID}</strong> — ${data.manufacturer} —
+                <strong style="color:#38bdf8">${data.maintenance.length}</strong> maintenance event(s)
+            </div>
+            <div style="margin-top:10px">
+                <a href="#" onclick="document.getElementById('hist-partID').value='${data.partID}'; nav('history'); getHistory(); return false;"
+                   style="color:#38bdf8; font-size:13px">View full history →</a>
+            </div>`;
+    } catch (e) {
+        el.innerHTML = `<span style="color:#f87171">${e.message}</span>`;
+    }
+}
+
+document.getElementById('quickSearch').addEventListener('keydown', e => {
+    if (e.key === 'Enter') quickLookup();
+});
+document.getElementById('hist-partID').addEventListener('keydown', e => {
+    if (e.key === 'Enter') getHistory();
+});
+</script>
+</body>
+</html>

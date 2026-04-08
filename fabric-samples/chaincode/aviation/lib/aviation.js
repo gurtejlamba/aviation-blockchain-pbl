@@ -28,10 +28,13 @@ class AviationContract extends Contract {
 
     const part = JSON.parse(data.toString());
 
+    const txTimestamp = ctx.stub.getTxTimestamp();
+    const timestamp = new Date(txTimestamp.seconds.low * 1000).toISOString();
+
     part.maintenance.push({
       eventType: eventType,
       description: description,
-      timestamp: new Date().toISOString()
+      timestamp: timestamp
     });
 
     await ctx.stub.putState(partID, Buffer.from(JSON.stringify(part)));
