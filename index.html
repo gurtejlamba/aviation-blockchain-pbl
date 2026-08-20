@@ -25,30 +25,53 @@ body {
     background: #111827;
     position: fixed;
     padding: 30px 20px;
+    overflow-y: auto;
 }
 
 .sidebar h2 {
     font-size: 18px;
-    margin-bottom: 40px;
+    margin-bottom: 10px;
     color: #38bdf8;
+}
+
+.sidebar .sidebar-sub {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 30px;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-section-label {
+    font-size: 10px;
+    color: #475569;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 20px 0 8px 4px;
 }
 
 .sidebar button {
     display: block;
     width: 100%;
-    margin-bottom: 15px;
-    padding: 12px;
+    margin-bottom: 8px;
+    padding: 10px 12px;
     background: #1f2937;
     border: none;
-    color: white;
+    color: #cbd5e1;
     border-radius: 6px;
     cursor: pointer;
     text-align: left;
+    font-size: 13px;
 }
 
-.sidebar button:hover {
+.sidebar button:hover, .sidebar button.active {
     background: #38bdf8;
-    color: black;
+    color: #0f172a;
+    font-weight: 600;
+}
+
+.sidebar button.ml-btn:hover, .sidebar button.ml-btn.active {
+    background: #a78bfa;
+    color: #0f172a;
 }
 
 .main {
@@ -58,114 +81,190 @@ body {
 
 .card {
     background: #1e293b;
-    padding: 20px;
+    padding: 24px;
     border-radius: 10px;
     margin-bottom: 20px;
 }
 
+.card h3 {
+    font-size: 14px;
+    color: #94a3b8;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 20px;
 }
 
 input, select {
     width: 100%;
     padding: 10px;
-    margin-top: 8px;
-    margin-bottom: 15px;
+    margin-top: 6px;
+    margin-bottom: 14px;
     border-radius: 6px;
-    border: none;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f1f5f9;
+    font-size: 13px;
+}
+
+label {
+    font-size: 13px;
+    color: #94a3b8;
 }
 
 button.primary {
     background: #38bdf8;
-    color: black;
-    padding: 12px;
+    color: #0f172a;
+    padding: 11px 20px;
     border: none;
     border-radius: 6px;
     cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
 }
 
-button.primary:hover {
-    background: #0ea5e9;
+button.primary:hover { background: #0ea5e9; }
+
+button.primary.purple {
+    background: #a78bfa;
 }
+button.primary.purple:hover { background: #7c3aed; }
 
 table {
     width: 100%;
     border-collapse: collapse;
     margin-top: 15px;
+    font-size: 13px;
 }
 
 th, td {
-    padding: 12px;
+    padding: 11px 14px;
     text-align: left;
 }
 
 th {
     background: #334155;
+    color: #94a3b8;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
-tr:nth-child(even) {
-    background: #1e293b;
+tr:nth-child(even) { background: #162032; }
+
+.status-ok  { color: #22c55e; font-weight: 600; }
+.status-warn { color: #f59e0b; font-weight: 600; }
+.status-crit { color: #ef4444; font-weight: 600; }
+
+.hidden { display: none; }
+
+.metric-val {
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 4px;
 }
 
-.status {
-    color: #22c55e;
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
     font-weight: 600;
 }
+.badge-green  { background: #14532d; color: #4ade80; }
+.badge-yellow { background: #713f12; color: #fbbf24; }
+.badge-red    { background: #7f1d1d; color: #f87171; }
+.badge-blue   { background: #1e3a5f; color: #60a5fa; }
+.badge-purple { background: #2e1065; color: #c4b5fd; }
 
-.hidden {
-    display: none;
+/* Risk bar */
+.risk-bar-wrap {
+    background: #0f172a;
+    border-radius: 6px;
+    height: 10px;
+    margin: 8px 0 4px;
+    overflow: hidden;
 }
+.risk-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.5s ease;
+}
+
+/* Model comparison table accent */
+.model-winner td { color: #a78bfa; font-weight: 600; }
 </style>
 </head>
 
 <body>
 
 <div class="sidebar">
-    <h2>✈ Aviation Blockchain</h2>
-    <button onclick="showSection('dashboard')">Dashboard</button>
-    <button onclick="showSection('addRecord')">Add Maintenance Record</button>
-    <button onclick="showSection('traceability')">Traceability</button>
+    <h2>✈ AviChain</h2>
+    <p class="sidebar-sub">Aviation Blockchain PBL-2</p>
+
+    <p class="sidebar-section-label">Blockchain</p>
+    <button onclick="showSection('dashboard', this)">Dashboard</button>
+    <button onclick="showSection('addRecord', this)">Add Maintenance Record</button>
+    <button onclick="showSection('traceability', this)">Traceability</button>
+
+    <p class="sidebar-section-label">ML / AI</p>
+    <button class="ml-btn" onclick="showSection('mlDashboard', this)">ML Model Overview</button>
+    <button class="ml-btn" onclick="showSection('rulPredictor', this)">RUL Predictor</button>
 </div>
 
 <div class="main">
 
-    <!-- Dashboard -->
+    <!-- ── Dashboard ─────────────────────────────────────────────────── -->
     <div id="dashboard" class="section">
         <h1>Enterprise Maintenance Dashboard</h1>
         <br>
         <div class="grid">
             <div class="card">
                 <h3>Network Status</h3>
-                <p class="status">Permissioned Blockchain Active</p>
+                <p class="status-ok" style="font-size:15px; margin-top:8px;">Permissioned Blockchain Active</p>
+                <p style="font-size:12px; color:#64748b; margin-top:6px;">Org1MSP · Org2MSP · 1 Channel</p>
             </div>
             <div class="card">
                 <h3>Total Parts Tracked</h3>
-                <p id="totalParts">0</p>
+                <p class="metric-val" id="totalParts">0</p>
             </div>
             <div class="card">
-                <h3>Total Maintenance Events</h3>
-                <p id="totalEvents">0</p>
+                <h3>Maintenance Events</h3>
+                <p class="metric-val" id="totalEvents">0</p>
             </div>
             <div class="card">
-                <h3>Stakeholders</h3>
-                <p>Airlines | MROs | Regulators | Manufacturers</p>
+                <h3>ML Model (Active)</h3>
+                <p style="margin-top:8px;">
+                    <span class="badge badge-purple">GRU</span>
+                    &nbsp;R² = 0.86 &nbsp;·&nbsp; MAE = 11.4 cycles
+                </p>
+                <p style="font-size:12px; color:#64748b; margin-top:8px;">NASA C-MAPSS FD001 · 100 test engines</p>
             </div>
         </div>
     </div>
 
-    <!-- Add Record -->
+    <!-- ── Add Record ─────────────────────────────────────────────────── -->
     <div id="addRecord" class="section hidden">
         <h1>Add Maintenance Event</h1>
         <br>
         <div class="card">
             <label>Part ID</label>
-            <input type="text" id="partId">
+            <input type="text" id="partId" placeholder="e.g. ENG-001">
 
             <label>Aircraft ID</label>
-            <input type="text" id="aircraftId">
+            <input type="text" id="aircraftId" placeholder="e.g. AI-302">
 
             <label>Action</label>
             <select id="action">
@@ -175,21 +274,21 @@ tr:nth-child(even) {
             </select>
 
             <label>Performed By (MRO)</label>
-            <input type="text" id="mro">
+            <input type="text" id="mro" placeholder="e.g. Air India MRO">
 
             <button class="primary" onclick="addRecord()">Submit to Blockchain (Simulated)</button>
             <br><br>
-            <p id="confirmation"></p>
+            <p id="confirmation" style="color:#4ade80; font-size:13px;"></p>
         </div>
     </div>
 
-    <!-- Traceability -->
+    <!-- ── Traceability ───────────────────────────────────────────────── -->
     <div id="traceability" class="section hidden">
         <h1>Component Traceability</h1>
         <br>
         <div class="card">
             <label>Search Part ID</label>
-            <input type="text" id="searchPart">
+            <input type="text" id="searchPart" placeholder="e.g. ENG-001">
             <button class="primary" onclick="searchPart()">Search</button>
 
             <table id="resultsTable" class="hidden">
@@ -207,70 +306,294 @@ tr:nth-child(even) {
         </div>
     </div>
 
+    <!-- ── ML Model Overview ─────────────────────────────────────────── -->
+    <div id="mlDashboard" class="section hidden">
+        <h1>ML Predictive Maintenance — Model Overview</h1>
+        <p style="color:#64748b; margin: 8px 0 28px; font-size:14px;">
+            Dataset: NASA C-MAPSS FD001 &nbsp;·&nbsp; 100 training engines, 100 test engines
+            &nbsp;·&nbsp; Evaluation: one prediction per engine at trajectory cut point
+        </p>
+
+        <!-- Model comparison -->
+        <div class="card">
+            <h3>Model Comparison — Test Set (100 engines)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>MAE (cycles)</th>
+                        <th>RMSE (cycles)</th>
+                        <th>R²</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ARIMA</td>
+                        <td>20.4</td>
+                        <td>24.6</td>
+                        <td>0.62</td>
+                        <td>Univariate baseline · sensor_11 → linear mapping</td>
+                    </tr>
+                    <tr>
+                        <td>SARIMA</td>
+                        <td colspan="3" style="color:#64748b;">Skipped</td>
+                        <td style="color:#64748b;">No seasonal structure in FD001 single-condition data</td>
+                    </tr>
+                    <tr class="model-winner">
+                        <td>GRU ✓ Active</td>
+                        <td>11.4</td>
+                        <td>15.0</td>
+                        <td>0.86</td>
+                        <td>2-layer · window=30 · 18 features · MC-dropout</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Architecture cards -->
+        <div class="grid-2">
+            <div class="card">
+                <h3>GRU Architecture</h3>
+                <table style="margin-top:10px;">
+                    <tr><td style="color:#94a3b8;">Framework</td><td>PyTorch 2.x</td></tr>
+                    <tr><td style="color:#94a3b8;">Input</td><td>30 cycles × 18 features</td></tr>
+                    <tr><td style="color:#94a3b8;">Layer 1</td><td>GRU — 64 hidden units</td></tr>
+                    <tr><td style="color:#94a3b8;">Layer 2</td><td>GRU — 32 hidden units</td></tr>
+                    <tr><td style="color:#94a3b8;">Dropout</td><td>0.2 (also at inference)</td></tr>
+                    <tr><td style="color:#94a3b8;">Output</td><td>Linear → scalar RUL</td></tr>
+                    <tr><td style="color:#94a3b8;">Optimiser</td><td>Adam + ReduceLROnPlateau</td></tr>
+                    <tr><td style="color:#94a3b8;">Uncertainty</td><td>Monte-Carlo dropout (30 passes)</td></tr>
+                </table>
+            </div>
+            <div class="card">
+                <h3>Dataset — C-MAPSS FD001</h3>
+                <table style="margin-top:10px;">
+                    <tr><td style="color:#94a3b8;">Source</td><td>NASA Prognostics Center</td></tr>
+                    <tr><td style="color:#94a3b8;">Engines (train)</td><td>100 run-to-failure</td></tr>
+                    <tr><td style="color:#94a3b8;">Engines (test)</td><td>100 cut trajectories</td></tr>
+                    <tr><td style="color:#94a3b8;">Train rows</td><td>20,631</td></tr>
+                    <tr><td style="color:#94a3b8;">Features</td><td>18 (ops + sensors; 6 constants dropped)</td></tr>
+                    <tr><td style="color:#94a3b8;">Target</td><td>RUL_clipped (cap = 125 cycles)</td></tr>
+                    <tr><td style="color:#94a3b8;">Op. condition</td><td>Single (sea-level, HPC fault)</td></tr>
+                    <tr><td style="color:#94a3b8;">Normalisation</td><td>Global StandardScaler (fit on train)</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- SARIMA rationale -->
+        <div class="card">
+            <h3>Why SARIMA was skipped</h3>
+            <p style="font-size:13px; color:#94a3b8; line-height:1.7; margin-top:8px;">
+                Average ACF of the differenced sensor_11 series across all 100 training engines shows
+                no significant periodic peaks at any candidate lag (5–50). FD001 operates under a single
+                fixed sea-level condition with one fault mode (HPC degradation), so there is no external
+                driver of cyclical sensor behaviour. Fitting a seasonal ARIMA order on a monotone
+                degradation signal would add free parameters without any signal justification.
+            </p>
+        </div>
+    </div>
+
+    <!-- ── RUL Predictor ─────────────────────────────────────────────── -->
+    <div id="rulPredictor" class="section hidden">
+        <h1>RUL Predictor</h1>
+        <p style="color:#64748b; margin: 8px 0 28px; font-size:14px;">
+            Simulates the output of <code style="background:#1e293b; padding:2px 6px; border-radius:4px;">predict_rul()</code>
+            from <code style="background:#1e293b; padding:2px 6px; border-radius:4px;">ml/inference.py</code>
+            — the function that the Node.js backend will call before submitting a
+            <em>logPredictiveMaintenance</em> transaction to the chaincode.
+        </p>
+
+        <div class="grid-2">
+            <div class="card">
+                <h3>Engine Input</h3>
+                <label>Engine / Part ID</label>
+                <input type="text" id="rul_engineId" placeholder="e.g. ENG-042" value="ENG-042">
+
+                <label>Current Cycle</label>
+                <input type="number" id="rul_cycle" placeholder="e.g. 185" value="185" min="1" max="999">
+
+                <label>Sensor Profile</label>
+                <select id="rul_profile">
+                    <option value="healthy">Healthy (early-stage degradation)</option>
+                    <option value="moderate">Moderate degradation</option>
+                    <option value="critical">Critical (near failure)</option>
+                </select>
+
+                <button class="primary purple" onclick="runRULPrediction()">Run ML Prediction (Simulated)</button>
+            </div>
+
+            <div class="card" id="rulResultCard" style="display:none;">
+                <h3>Prediction Result — <span id="res_model" class="badge badge-purple">GRU</span></h3>
+                <br>
+
+                <div class="grid" style="grid-template-columns:1fr 1fr; gap:14px; margin-bottom:0;">
+                    <div>
+                        <p style="font-size:12px; color:#64748b;">Predicted RUL</p>
+                        <p class="metric-val" id="res_rul" style="color:#a78bfa;">—</p>
+                        <p style="font-size:12px; color:#64748b;">cycles remaining</p>
+                    </div>
+                    <div>
+                        <p style="font-size:12px; color:#64748b;">Confidence</p>
+                        <p class="metric-val" id="res_conf" style="color:#38bdf8;">—</p>
+                    </div>
+                </div>
+
+                <br>
+                <p style="font-size:12px; color:#64748b; margin-bottom:4px;">Failure Risk</p>
+                <div class="risk-bar-wrap">
+                    <div class="risk-bar-fill" id="res_riskBar" style="width:0%; background:#22c55e;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:#475569;">
+                    <span>0% (Healthy)</span><span id="res_riskPct">—</span><span>100% (Critical)</span>
+                </div>
+
+                <br>
+                <table style="margin-top:4px;">
+                    <tr><td style="color:#64748b; font-size:12px;">Engine ID</td><td id="res_engine" style="font-size:13px;">—</td></tr>
+                    <tr><td style="color:#64748b; font-size:12px;">Cycle</td><td id="res_cycle" style="font-size:13px;">—</td></tr>
+                    <tr><td style="color:#64748b; font-size:12px;">Risk level</td><td id="res_riskLabel" style="font-size:13px;">—</td></tr>
+                    <tr><td style="color:#64748b; font-size:12px;">Blockchain action</td><td id="res_action" style="font-size:13px;">—</td></tr>
+                    <tr><td style="color:#64748b; font-size:12px;">Timestamp</td><td id="res_ts" style="font-size:12px; color:#64748b;">—</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Prediction log -->
+        <div class="card">
+            <h3>Prediction Log (Session)</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Engine ID</th>
+                        <th>Cycle</th>
+                        <th>Predicted RUL</th>
+                        <th>Failure Risk</th>
+                        <th>Confidence</th>
+                        <th>Blockchain Action</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody id="predLog"></tbody>
+            </table>
+            <p id="predLogEmpty" style="color:#475569; font-size:13px; margin-top:14px;">
+                No predictions yet — run a prediction above.
+            </p>
+        </div>
+    </div>
+
 </div>
 
 <script>
 
+// ── Blockchain records ────────────────────────────────────────────────────
 let records = [];
 
-function showSection(sectionId) {
-    document.querySelectorAll('.section').forEach(sec => sec.classList.add('hidden'));
+function showSection(sectionId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
     document.getElementById(sectionId).classList.remove('hidden');
+    document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
 }
 
 function addRecord() {
-    const partId = document.getElementById('partId').value;
-    const aircraftId = document.getElementById('aircraftId').value;
-    const action = document.getElementById('action').value;
-    const mro = document.getElementById('mro').value;
-    const timestamp = new Date().toLocaleString();
+    const partId     = document.getElementById('partId').value.trim();
+    const aircraftId = document.getElementById('aircraftId').value.trim();
+    const action     = document.getElementById('action').value;
+    const mro        = document.getElementById('mro').value.trim();
 
-    if (!partId || !aircraftId || !mro) {
-        alert("Please fill all fields.");
-        return;
-    }
+    if (!partId || !aircraftId || !mro) { alert("Please fill all fields."); return; }
 
-    const record = { partId, aircraftId, action, mro, timestamp };
-    records.push(record);
-
+    records.push({ partId, aircraftId, action, mro, timestamp: new Date().toLocaleString() });
     document.getElementById('confirmation').innerText =
         "Transaction recorded successfully on permissioned blockchain ledger (Simulated).";
-
     updateDashboard();
 }
 
 function searchPart() {
-    const searchId = document.getElementById('searchPart').value;
-    const results = records.filter(r => r.partId === searchId);
-
+    const id = document.getElementById('searchPart').value.trim();
+    const results = records.filter(r => r.partId === id);
     const table = document.getElementById('resultsTable');
-    const body = document.getElementById('resultsBody');
+    const body  = document.getElementById('resultsBody');
     body.innerHTML = "";
 
-    if (results.length === 0) {
-        alert("No records found.");
-        table.classList.add('hidden');
-        return;
-    }
+    if (results.length === 0) { alert("No records found."); table.classList.add('hidden'); return; }
 
     results.forEach(r => {
-        const row = `<tr>
-            <td>${r.partId}</td>
-            <td>${r.aircraftId}</td>
-            <td>${r.action}</td>
-            <td>${r.mro}</td>
-            <td>${r.timestamp}</td>
+        body.innerHTML += `<tr>
+            <td>${r.partId}</td><td>${r.aircraftId}</td>
+            <td>${r.action}</td><td>${r.mro}</td><td>${r.timestamp}</td>
         </tr>`;
-        body.innerHTML += row;
     });
-
     table.classList.remove('hidden');
 }
 
 function updateDashboard() {
     document.getElementById('totalEvents').innerText = records.length;
-    const uniqueParts = [...new Set(records.map(r => r.partId))];
-    document.getElementById('totalParts').innerText = uniqueParts.length;
+    document.getElementById('totalParts').innerText =
+        [...new Set(records.map(r => r.partId))].length;
+}
+
+// ── ML prediction (simulated — mirrors predict_rul() output shape) ────────
+const _profiles = {
+    healthy:  { rul: () => 90  + Math.round((Math.random()-0.5)*16), conf: () => 0.88 + (Math.random()-0.5)*0.08 },
+    moderate: { rul: () => 45  + Math.round((Math.random()-0.5)*14), conf: () => 0.78 + (Math.random()-0.5)*0.10 },
+    critical: { rul: () => 12  + Math.round((Math.random()-0.5)*8),  conf: () => 0.65 + (Math.random()-0.5)*0.12 },
+};
+
+let predLogs = [];
+
+function runRULPrediction() {
+    const engineId = document.getElementById('rul_engineId').value.trim() || 'ENG-???';
+    const cycle    = parseInt(document.getElementById('rul_cycle').value) || 0;
+    const profile  = document.getElementById('rul_profile').value;
+
+    const p    = _profiles[profile];
+    const rul  = Math.max(0, Math.min(125, p.rul()));
+    const conf = Math.max(0, Math.min(1, p.conf()));
+    const risk = +(1 - rul / 125).toFixed(4);
+    const ts   = new Date().toISOString();
+
+    // Risk classification
+    let riskLabel, riskClass, blockchainAction, barColor;
+    if (risk < 0.35)      { riskLabel = "Low";      riskClass = "status-ok";   barColor = "#22c55e"; blockchainAction = "Log telemetry"; }
+    else if (risk < 0.70) { riskLabel = "Moderate"; riskClass = "status-warn"; barColor = "#f59e0b"; blockchainAction = "Schedule inspection"; }
+    else                  { riskLabel = "High";     riskClass = "status-crit"; barColor = "#ef4444"; blockchainAction = "Ground for maintenance"; }
+
+    // Update result card
+    const card = document.getElementById('rulResultCard');
+    card.style.display = 'block';
+
+    document.getElementById('res_rul').innerText  = rul;
+    document.getElementById('res_conf').innerText = (conf * 100).toFixed(1) + '%';
+    document.getElementById('res_riskPct').innerText = (risk * 100).toFixed(1) + '%';
+    document.getElementById('res_riskBar').style.width      = (risk * 100) + '%';
+    document.getElementById('res_riskBar').style.background = barColor;
+    document.getElementById('res_engine').innerText  = engineId;
+    document.getElementById('res_cycle').innerText   = cycle;
+    document.getElementById('res_riskLabel').innerHTML = `<span class="${riskClass}">${riskLabel}</span>`;
+    document.getElementById('res_action').innerText  = blockchainAction;
+    document.getElementById('res_ts').innerText      = new Date(ts).toLocaleString();
+
+    // Add to log
+    predLogs.unshift({ engineId, cycle, rul, risk, conf, riskLabel, riskClass, blockchainAction, ts });
+    renderPredLog();
+}
+
+function renderPredLog() {
+    const body = document.getElementById('predLog');
+    const empty = document.getElementById('predLogEmpty');
+    if (predLogs.length === 0) { empty.style.display = 'block'; body.innerHTML = ''; return; }
+    empty.style.display = 'none';
+    body.innerHTML = predLogs.map(p => `<tr>
+        <td>${p.engineId}</td>
+        <td>${p.cycle}</td>
+        <td style="color:#a78bfa; font-weight:600;">${p.rul} cycles</td>
+        <td><span class="${p.riskClass}">${(p.risk*100).toFixed(1)}%</span></td>
+        <td>${(p.conf*100).toFixed(1)}%</td>
+        <td>${p.blockchainAction}</td>
+        <td style="color:#64748b; font-size:12px;">${new Date(p.ts).toLocaleString()}</td>
+    </tr>`).join('');
 }
 
 </script>
