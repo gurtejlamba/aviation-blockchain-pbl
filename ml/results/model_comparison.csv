@@ -1,0 +1,4 @@
+Model,MAE,RMSE,R2,note
+ARIMA,20.377,24.613,0.623,
+SARIMA,N/A,N/A,N/A,skipped — no seasonal structure detected
+GRU,11.381,15.02,0.86,

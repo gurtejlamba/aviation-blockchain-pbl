@@ -1,0 +1,42 @@
+C-MAPSS FD001 — Cleaned Dataset Manifest
+==========================================
+
+Source: NASA Prognostics Center of Excellence, C-MAPSS Turbofan Engine
+Degradation Simulation Data Set (Saxena & Goebel, 2008), FD001 subset.
+
+Raw files verified:
+  train_FD001.txt : 20,631 rows, 100 engines (unit 1-100)
+  test_FD001.txt  : 13,096 rows, 100 engines (unit 1-100)
+  RUL_FD001.txt   : 100 ground-truth RUL values, one per test engine
+
+Operating conditions: 1 (sea level)
+Fault modes: 1 (HPC degradation)
+
+Cleaning steps applied:
+  1. Parsed whitespace-delimited raw text into 26 columns
+     (unit, cycle, 3 operating settings, 21 sensors).
+  2. Verified row/engine counts against published spec — no rows dropped or added.
+  3. Verified zero missing values in both train and test.
+  4. Computed RUL for every row:
+       - Train: RUL = (last cycle of that engine) - (current cycle),
+         since training trajectories run to failure.
+       - Test: RUL = (ground-truth RUL at last recorded cycle, from RUL_FD001.txt)
+         + (last recorded cycle - current cycle), so every row (not just the
+         final one) has a valid RUL label.
+  5. Added RUL_clipped = min(RUL, 125) — the standard piecewise-linear
+     assumption used across the C-MAPSS literature (an engine is treated as
+     healthy/flat until ~125 cycles before failure, then degrades linearly).
+     Use RUL_clipped as your training target; keep RUL for reference/plots.
+  6. Dropped constant/near-zero-variance sensor columns: ['sensor_1', 'sensor_5', 'sensor_10', 'sensor_16', 'sensor_18', 'sensor_19']
+     (in FD001's single operating condition these carry no signal and only
+     add noise/collinearity for ARIMA/SARIMA/GRU).
+
+Output files:
+  FD001_train_clean.csv  — 20631 rows, 22 columns
+  FD001_test_clean.csv   — 13096 rows, 22 columns
+
+Columns: unit, cycle, op1, op2, op3, sensor_2, sensor_3, ... (constant ones removed), RUL, RUL_clipped
+
+Train on RUL_clipped. Evaluate on the test set using each engine's LAST row
+only (that's the standard FD001 evaluation protocol — one prediction per
+test engine, compared against RUL_FD001.txt).

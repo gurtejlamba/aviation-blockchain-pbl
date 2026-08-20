@@ -1,0 +1,2 @@
+# Ignore large checkpoint files; small trained artifacts (.pt, .pkl) are committed deliberately.
+*.ckpt
